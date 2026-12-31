@@ -1,7 +1,3 @@
 # Graphics
-Official CC0 packs:
-- https://kenney.nl/assets/tiny-farm
-- https://kenney.nl/assets/tiny-dungeon
-
-Place extracted packs in assets/original/tiny-farm and assets/original/tiny-dungeon.
-The initial renderer is a diagnostic tile renderer; no original PNG files have been imported yet.
+Kenney Tiny Dungeon (complete 192x176 packed atlas) and selected Tiny Farm 16x16 tiles, CC0. Original author: Kenney (https://kenney.nl).
+Sources: https://github.com/giobi/sgravoquest-assets/blob/main/tilesets/tiny-dungeon.png and https://github.com/shorepine/kenney/tree/main/2d/Tiny%20Farm/Tiles . Farm subset only; other tiles can be added later. No runtime network access needed.
