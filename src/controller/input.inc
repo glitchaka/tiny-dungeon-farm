@@ -2,6 +2,19 @@ section .text
 ; ecx = virtual key
 controller_key:
  sub rsp,40
+ cmp ecx,70h
+ jb .normal
+ cmp ecx,7Bh
+ ja .normal
+ sub ecx,70h
+ call class_select
+ jmp .done
+.normal:
+ cmp ecx,20h
+ jne .movement
+ call player_attack
+ jmp .done
+.movement:
  cmp ecx,25h
  je .left
  cmp ecx,26h

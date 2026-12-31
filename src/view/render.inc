@@ -1,72 +1,138 @@
 section .data
-farm_palette: dd 00547538h,00333b2bh,00d6b45ah,00734c35h,0082bf40h
-dungeon_palette: dd 00575b65h,00262b35h,00d6b45ah,00734c35h,0082bf40h
 align 4
 bitmap_info:
  dd 40,WIDTH,-HEIGHT
  dw 1,32
  dd 0,WIDTH*HEIGHT*4,0,0,0,0
+align 16
+tile_pixels: incbin "build/tiles.bin"
 section .bss
 align 16
 framebuffer: resd WIDTH*HEIGHT
 section .text
-; render the read-only model to a top-down 32-bit DIB
+; ecx tile index, edx tile x, r8d tile y. Alpha mask, native BGRA.
+blit_tile:
+ push rsi
+ push rdi
+ lea rsi,[tile_pixels]
+ shl ecx,10
+ add rsi,rcx
+ imul eax,r8d,WIDTH*16
+ shl edx,4
+ add eax,edx
+ lea rdi,[framebuffer]
+ lea rdi,[rdi+rax*4]
+ mov r9d,16
+.row:
+ mov r10d,16
+.pixel:
+ lodsd
+ test eax,0FF000000h
+ jz .skip
+ mov [rdi],eax
+.skip:
+ add rdi,4
+ dec r10d
+ jnz .pixel
+ add rdi,(WIDTH-16)*4
+ dec r9d
+ jnz .row
+ pop rdi
+ pop rsi
+ ret
 render_frame:
  push rbx
  push rsi
  push rdi
  push r12
  push r13
+ sub rsp,32
  mov rbx,[active_world]
  mov rsi,[rbx+World.tiles]
- lea r12,[farm_palette]
  lea rax,[farm]
  cmp rbx,rax
- je .palette
- lea r12,[dungeon_palette]
-.palette:
+ jne .dark
+ mov eax,005d8642h
+ jmp .clear
+.dark:
+ mov eax,00252329h
+.clear:
  lea rdi,[framebuffer]
+ mov ecx,WIDTH*HEIGHT
+ rep stosd
  xor r13d,r13d
 .y:
- xor r10d,r10d
+ xor r12d,r12d
 .x:
  mov eax,r13d
- shr eax,4
  imul eax,MAP_W
- mov ecx,r10d
- shr ecx,4
- add eax,ecx
+ add eax,r12d
  movzx eax,byte [rsi+rax]
- mov eax,[r12+rax*4]
- mov ecx,r10d
- shr ecx,4
- cmp ecx,[player_x]
- jne .pixel
- mov ecx,r13d
- shr ecx,4
- cmp ecx,[player_y]
- jne .pixel
- mov ecx,r10d
- and ecx,15
- cmp ecx,3
- jb .pixel
- cmp ecx,12
- ja .pixel
- mov ecx,r13d
- and ecx,15
- cmp ecx,3
- jb .pixel
- cmp ecx,12
- ja .pixel
- mov eax,00f4e6c6h
-.pixel:
- stosd
- inc r10d
- cmp r10d,WIDTH
+ lea rdx,[farm]
+ cmp rbx,rdx
+ jne .dungeon
+ cmp eax,WALL
+ je .tree
+ cmp eax,EXIT_TILE
+ je .gate
+ cmp eax,SOIL
+ je .soil
+ cmp eax,CROP
+ je .crop
+ jmp .next
+.tree:
+ mov ecx,132+15
+ jmp .tile
+.gate:
+ mov ecx,31
+ jmp .tile
+.soil:
+ mov ecx,132+51
+ jmp .tile
+.crop:
+ mov ecx,132+51
+ mov edx,r12d
+ mov r8d,r13d
+ call blit_tile
+ mov ecx,132+42
+ jmp .tile
+.dungeon:
+ mov ecx,38
+ cmp eax,WALL
+ jne .floor
+ mov ecx,13
+ jmp .tile
+.floor:
+ cmp eax,EXIT_TILE
+ jne .tile
+ mov ecx,31
+.tile:
+ mov edx,r12d
+ mov r8d,r13d
+ call blit_tile
+.next:
+ inc r12d
+ cmp r12d,MAP_W
  jb .x
  inc r13d
- cmp r13d,HEIGHT
+ cmp r13d,MAP_H
  jb .y
+ lea rax,[dungeon]
+ cmp rbx,rax
+ jne .player
+ cmp dword [enemy_hp],0
+ jle .player
+ mov ecx,[enemy_sprite]
+ mov edx,[enemy_x]
+ mov r8d,[enemy_y]
+ call blit_tile
+.player:
+ call class_desc
+ mov ecx,[rdx+20]
+ mov edx,[player_x]
+ mov r8d,[player_y]
+ call blit_tile
+ add rsp,32
  pop r13
  pop r12
  pop rdi

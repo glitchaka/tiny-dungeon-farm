@@ -2,11 +2,12 @@ extern GetModuleHandleA, ExitProcess
 extern RegisterClassExA, CreateWindowExA, ShowWindow, UpdateWindow
 extern GetMessageA, TranslateMessage, DispatchMessageA, DefWindowProcA
 extern PostQuitMessage, BeginPaint, EndPaint, InvalidateRect, GetClientRect
-extern LoadCursorA, StretchDIBits, SetStretchBltMode
+extern LoadCursorA, StretchDIBits, SetStretchBltMode, SetWindowTextA, wsprintfA
 global start
 section .data
 class_name: db "TinyDungeonFarm",0
-window_title: db "Tiny Dungeon Farm - prototype",0
+window_title: db "Tiny Dungeon Farm",0
+hud_format: db "Tiny Dungeon Farm | %s | Lv %d | HP %d/%d | XP %d | F1-F12 class, Space attack, E interact",0
 align 8
 wc:
  dd 80,3
@@ -18,6 +19,7 @@ align 8
 msg: resb 48
 paint: resb 72
 rect: resd 4
+hud_text: resb 256
 section .text
 start:
  sub rsp,104
@@ -96,6 +98,21 @@ wndproc:
 .key:
  mov ecx,r8d
  call controller_key
+ call class_desc
+ mov r8,[rdx]
+ lea rcx,[hud_text]
+ lea rdx,[hud_format]
+ mov r9d,[player_level]
+ mov eax,[player_hp]
+ mov [rsp+32],rax
+ mov eax,[player_max_hp]
+ mov [rsp+40],rax
+ mov eax,[player_xp]
+ mov [rsp+48],rax
+ call wsprintfA
+ mov rcx,[rsp+104]
+ lea rdx,[hud_text]
+ call SetWindowTextA
  mov rcx,[rsp+104]
  xor edx,edx
  xor r8d,r8d

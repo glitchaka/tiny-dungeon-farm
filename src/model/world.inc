@@ -121,6 +121,7 @@ farm_enter:
 dungeon_enter:
  sub rsp,40
  call dungeon_generate
+ call enemy_spawn
  lea rax,[dungeon]
  mov [active_world],rax
  mov dword [player_x],1
@@ -183,6 +184,16 @@ player_move:
  mov r8,[r8+World.tiles]
  cmp byte [r8+rax],WALL
  je .done
+ lea r9,[dungeon]
+ cmp [active_world],r9
+ jne .move_ok
+ cmp dword [enemy_hp],0
+ jle .move_ok
+ cmp ecx,[enemy_x]
+ jne .move_ok
+ cmp edx,[enemy_y]
+ je .done
+.move_ok:
  mov [player_x],ecx
  mov [player_y],edx
 .done:

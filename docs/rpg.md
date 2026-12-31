@@ -1,0 +1,4 @@
+# RPG prototype (2014 fifth edition)
+Single-class character, level 1-20 XP thresholds, proficiency scaling, hit dice and fixed average HP growth with CON +2. Twelve selectable class descriptors (F1-F12 in alphabetical order). Class locks on first expedition. Space attacks the adjacent test enemy using a d20, AC, natural 1/20 and damage dice. Defeating it awards 50 XP. Death returns the player to the farm (game-specific rule). This is not a complete 5e engine: attributes, full class features, spells, saves, equipment, monster catalogue, rests and subclasses remain unimplemented. Sprite assignment is provisional; Kenney art is not an official D&D bestiary.
+
+Based on the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC, available at https://dnd.wizards.com/resources/systems-reference-document . SRD 5.1 is licensed under Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/legalcode . Adapted for this game.

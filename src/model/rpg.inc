@@ -1,0 +1,214 @@
+; Class descriptors: name pointer, hit die, armor class, attack die, sprite ID.
+; SRD 5.1 inspired single-character adaptation. STR/DEX/etc fixed for prototype.
+section .data
+%macro CLASS 5
+ dq %1
+ dd %2,%3,%4,%5
+%endmacro
+class_table:
+ CLASS n_barb,12,13,12,96
+ CLASS n_bard,8,13,8,85
+ CLASS n_cleric,8,16,6,89
+ CLASS n_druid,8,13,8,108
+ CLASS n_fighter,10,17,8,97
+ CLASS n_monk,8,15,4,109
+ CLASS n_paladin,10,18,8,98
+ CLASS n_ranger,10,14,8,99
+ CLASS n_rogue,8,14,6,84
+ CLASS n_sorc,6,12,10,86
+ CLASS n_warlock,8,13,10,87
+ CLASS n_wizard,6,12,10,88
+n_barb db "Barbarian",0
+n_bard db "Bard",0
+n_cleric db "Cleric",0
+n_druid db "Druid",0
+n_fighter db "Fighter",0
+n_monk db "Monk",0
+n_paladin db "Paladin",0
+n_ranger db "Ranger",0
+n_rogue db "Rogue",0
+n_sorc db "Sorcerer",0
+n_warlock db "Warlock",0
+n_wizard db "Wizard",0
+xp_thresholds dd 0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000
+class_id dd 4
+player_level dd 1
+player_xp dd 0
+player_hp dd 12
+player_max_hp dd 12
+enemy_hp dd 0
+enemy_x dd 3
+enemy_y dd 1
+enemy_sprite dd 120
+class_locked dd 0
+ability_used dd 0
+section .text
+class_desc:
+ mov eax,[class_id]
+ imul eax,24
+ lea rdx,[class_table]
+ add rdx,rax
+ ret
+; ecx = 0..11. Selection locks on first expedition.
+class_select:
+ cmp ecx,12
+ jae .done
+ cmp dword [class_locked],0
+ jne .done
+ mov [class_id],ecx
+ sub rsp,40
+ call class_desc
+ mov eax,[rdx+8]
+ add eax,2
+ mov [player_hp],eax
+ mov [player_max_hp],eax
+ add rsp,40
+.done:
+ ret
+proficiency:
+ mov eax,[player_level]
+ dec eax
+ shr eax,2
+ add eax,2
+ ret
+; ecx = die faces, eax = 1..faces
+roll_die:
+ sub rsp,40
+ call random32
+ xor edx,edx
+ div ecx
+ lea eax,[rdx+1]
+ add rsp,40
+ ret
+; ecx = XP reward
+award_xp:
+ sub rsp,40
+ add [player_xp],ecx
+.loop:
+ mov eax,[player_level]
+ cmp eax,20
+ jae .done
+ lea rdx,[xp_thresholds]
+ mov ecx,[rdx+rax*4]
+ cmp [player_xp],ecx
+ jb .done
+ inc dword [player_level]
+ call class_desc
+ mov eax,[rdx+8]
+ shr eax,1
+ add eax,3
+ add [player_max_hp],eax
+ add [player_hp],eax
+ jmp .loop
+.done:
+ add rsp,40
+ ret
+enemy_spawn:
+ mov dword [enemy_hp],7
+ mov dword [enemy_x],3
+ mov dword [enemy_y],1
+ mov dword [ability_used],0
+ mov dword [class_locked],1
+ ret
+; enemy adjacency, eax=1 if attack possible
+enemy_near:
+ xor eax,eax
+ cmp dword [enemy_hp],0
+ jle .done
+ mov ecx,[player_x]
+ sub ecx,[enemy_x]
+ jns .x
+ neg ecx
+.x:
+ mov edx,[player_y]
+ sub edx,[enemy_y]
+ jns .y
+ neg edx
+.y:
+ add ecx,edx
+ cmp ecx,1
+ seta al
+ xor eax,1
+.done:
+ ret
+; Player attacks, then surviving enemy retaliates. Simplified turn-based encounter.
+player_attack:
+ sub rsp,56
+ lea rax,[dungeon]
+ cmp [active_world],rax
+ jne .done
+ call enemy_near
+ test eax,eax
+ jz .done
+ call proficiency
+ add eax,3
+ mov [rsp+40],eax
+ mov ecx,20
+ call roll_die
+ cmp eax,1
+ je .retaliate
+ cmp eax,20
+ je .crit
+ add eax,[rsp+40]
+ cmp eax,15
+ jb .retaliate
+ mov dword [rsp+44],1
+ jmp .damage
+.crit:
+ mov dword [rsp+44],2
+.damage:
+ call class_desc
+ mov ecx,[rdx+16]
+ mov [rsp+48],ecx
+ call roll_die
+ mov [rsp+40],eax
+ cmp dword [rsp+44],2
+ jne .sum
+ mov ecx,[rsp+48]
+ call roll_die
+ add [rsp+40],eax
+.sum:
+ mov eax,[rsp+40]
+ add eax,3
+ sub [enemy_hp],eax
+ jg .retaliate
+ mov ecx,50
+ call award_xp
+ jmp .done
+.retaliate:
+ mov ecx,20
+ call roll_die
+ cmp eax,1
+ je .done
+ cmp eax,20
+ je .enemycrit
+ add eax,4
+ mov [rsp+40],eax
+ call class_desc
+ mov eax,[rsp+40]
+ cmp eax,[rdx+12]
+ jb .done
+ mov dword [rsp+44],1
+ jmp .enemyhit
+.enemycrit:
+ mov dword [rsp+44],2
+.enemyhit:
+ mov ecx,6
+ call roll_die
+ mov [rsp+40],eax
+ cmp dword [rsp+44],2
+ jne .hurt
+ mov ecx,6
+ call roll_die
+ add [rsp+40],eax
+.hurt:
+ mov eax,[rsp+40]
+ add eax,2
+ sub [player_hp],eax
+ jg .done
+ call farm_enter
+ mov eax,[player_max_hp]
+ mov [player_hp],eax
+.done:
+ add rsp,56
+ ret
