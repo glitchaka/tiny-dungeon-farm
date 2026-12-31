@@ -2,7 +2,7 @@ extern GetModuleHandleA, ExitProcess
 extern RegisterClassExA, CreateWindowExA, ShowWindow, UpdateWindow
 extern GetMessageA, TranslateMessage, DispatchMessageA, DefWindowProcA
 extern PostQuitMessage, BeginPaint, EndPaint, InvalidateRect, GetClientRect
-extern LoadCursorA, StretchDIBits, SetStretchBltMode, SetWindowTextA, wsprintfA, TextOutA, SetTextColor, SetBkMode
+extern LoadCursorA, StretchDIBits, SetStretchBltMode, SetWindowTextA, wsprintfA, TextOutA, SetTextColor, SetBkMode, SetBkColor, lstrlenA
 global start
 section .data
 class_name: db "TinyDungeonFarm",0
@@ -165,6 +165,9 @@ wndproc:
  mov edx,2
  call SetBkMode
  mov rcx,[rsp+112]
+ xor edx,edx
+ call SetBkColor
+ mov rcx,[rsp+112]
  mov edx,00ffffffh
  call SetTextColor
  mov rcx,[rsp+112]
@@ -179,8 +182,14 @@ wndproc:
  mov edx,4
  mov r8d,[rect+12]
  sub r8d,18
- lea r9,[help_text]
- mov qword [rsp+32],help_len
+ mov rcx,[farm_feedback]
+ call lstrlenA
+ mov [rsp+32],rax
+ mov rcx,[rsp+112]
+ mov edx,4
+ mov r8d,[rect+12]
+ sub r8d,18
+ mov r9,[farm_feedback]
  call TextOutA
  mov rcx,[rsp+104]
  lea rdx,[paint]

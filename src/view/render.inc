@@ -122,6 +122,9 @@ render_frame:
  add eax,r12d
  lea rdx,[crop_age]
  mov ecx,132+16
+ cmp byte [rdx+rax],0
+ je .tile
+ mov ecx,132+29
  cmp byte [rdx+rax],GROW_DAYS
  jb .tile
  mov ecx,132+42

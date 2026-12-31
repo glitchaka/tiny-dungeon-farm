@@ -14,6 +14,13 @@ farm_day: dd 1
 seed_stock: dd 12
 produce_stock: dd 0
 gold: dd 20
+farm_feedback: dq farm_msg_ready
+farm_msg_ready: db "E: interact with tile",0
+farm_msg_planted: db "Seed planted. E again to water.",0
+farm_msg_water: db "Watered. Rest to advance the day.",0
+farm_msg_harvest: db "Harvest collected in inventory.",0
+farm_msg_empty: db "No seeds. Buy seeds at the store.",0
+farm_msg_day: db "New day. Water crops again.",0
 farm_layout:
  db 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
  db 1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1
@@ -84,6 +91,8 @@ farm_init:
 
 ; One day passes only by resting at the farmhouse doorstep.
 farm_next_day:
+ lea rax,[farm_msg_day]
+ mov [farm_feedback],rax
  inc dword [farm_day]
  lea r8,[crop_age]
  lea r9,[crop_water]
@@ -106,8 +115,9 @@ farm_next_day:
  mov [player_hp],eax
  ret
 
-; Six randomized rectangular rooms, one per sector (3 columns x 2 rows).
-; Connect consecutive room centers with L-shaped corridors.
+; Sample rectangular rooms anywhere on the map, reject overlap with existing
+; floors, and connect accepted rooms. No predefined sectors.
+; Each accepted room is connected to the preceding one, so all are reachable.
 dungeon_generate:
  push rbx
  push rsi
@@ -116,35 +126,54 @@ dungeon_generate:
  push r13
  push r14
  push r15
- sub rsp,64
+ sub rsp,80
  lea rdi,[dungeon_tiles]
  mov ecx,CELLS
  mov al,WALL
  rep stosb
  xor ebx,ebx
-.room:
- mov eax,ebx
- xor edx,edx
- mov ecx,3
- div ecx
- imul r12d,edx,9
- add r12d,2
- imul r13d,eax,7
- add r13d,2
+ mov dword [rsp+48],120
  call random32
- and eax,1
- add r12d,eax
- call random32
- and eax,1
- add r13d,eax
+ and eax,3
+ add eax,4
+ mov [rsp+52],eax
+.try:
  call random32
  and eax,3
  add eax,4
  mov r14d,eax
  call random32
- and eax,1
+ and eax,3
  add eax,4
  mov r15d,eax
+ call random32
+ xor edx,edx
+ mov ecx,MAP_W-9
+ div ecx
+ lea r12d,[rdx+1]
+ call random32
+ xor edx,edx
+ mov ecx,MAP_H-9
+ div ecx
+ lea r13d,[rdx+1]
+ ; Test room and one-tile margin. Corridors also count as occupied.
+ mov esi,-1
+.check_y:
+ mov edi,-1
+.check_x:
+ lea eax,[r13+rsi]
+ imul eax,MAP_W
+ add eax,r12d
+ add eax,edi
+ lea rdx,[dungeon_tiles]
+ cmp byte [rdx+rax],WALL
+ jne .reject
+ inc edi
+ cmp edi,r14d
+ jle .check_x
+ inc esi
+ cmp esi,r15d
+ jle .check_y
  xor esi,esi
 .ry:
  xor edi,edi
@@ -179,11 +208,11 @@ dungeon_generate:
 .connect:
  mov ecx,[rsp+40]
  mov edx,[rsp+44]
+ lea r8,[dungeon_tiles]
 .h:
  mov eax,edx
  imul eax,MAP_W
  add eax,ecx
- lea r8,[dungeon_tiles]
  mov byte [r8+rax],FLOOR
  cmp ecx,[rsp+32]
  je .v
@@ -212,14 +241,18 @@ dungeon_generate:
  mov eax,[rsp+36]
  mov [rsp+44],eax
  inc ebx
- cmp ebx,6
- jb .room
+ cmp ebx,[rsp+52]
+ jae .finish
+.reject:
+ dec dword [rsp+48]
+ jnz .try
+.finish:
  mov eax,[dungeon+World.spawn_y]
  imul eax,MAP_W
  add eax,[dungeon+World.spawn_x]
  lea rdx,[dungeon_tiles]
  mov byte [rdx+rax],EXIT_TILE
- add rsp,64
+ add rsp,80
  pop r15
  pop r14
  pop r13
@@ -283,6 +316,8 @@ farm_interact:
  mov byte [r8+r9],0
  lea r8,[crop_water]
  mov byte [r8+r9],0
+ lea rax,[farm_msg_harvest]
+ mov [farm_feedback],rax
  inc dword [harvest_count]
  inc dword [produce_stock]
  mov byte [rdx],SOIL
@@ -290,11 +325,19 @@ farm_interact:
 .water:
  lea r8,[crop_water]
  mov byte [r8+r9],1
+ lea rax,[farm_msg_water]
+ mov [farm_feedback],rax
  jmp .done
 .plant:
  cmp dword [seed_stock],0
- je .done
+ jne .has_seed
+ lea rax,[farm_msg_empty]
+ mov [farm_feedback],rax
+ jmp .done
+.has_seed:
  dec dword [seed_stock]
+ lea rax,[farm_msg_planted]
+ mov [farm_feedback],rax
  mov byte [rdx],CROP
  jmp .done
 .buy:
