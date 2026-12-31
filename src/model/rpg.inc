@@ -9,15 +9,15 @@ class_table:
  CLASS n_barb,12,13,12,96
  CLASS n_bard,8,13,8,85
  CLASS n_cleric,8,16,6,89
- CLASS n_druid,8,13,8,108
- CLASS n_fighter,10,17,8,97
- CLASS n_monk,8,15,4,109
+ CLASS n_druid,8,13,8,88
+ CLASS n_fighter,10,17,8,96
+ CLASS n_monk,8,15,4,85
  CLASS n_paladin,10,18,8,98
  CLASS n_ranger,10,14,8,99
- CLASS n_rogue,8,14,6,84
+ CLASS n_rogue,8,14,6,98
  CLASS n_sorc,6,12,10,86
  CLASS n_warlock,8,13,10,87
- CLASS n_wizard,6,12,10,88
+ CLASS n_wizard,6,12,10,84
 n_barb db "Barbarian",0
 n_bard db "Bard",0
 n_cleric db "Cleric",0
@@ -39,7 +39,7 @@ player_max_hp dd 12
 enemy_hp dd 0
 enemy_x dd 3
 enemy_y dd 1
-enemy_sprite dd 120
+enemy_sprite dd 108
 class_locked dd 0
 ability_used dd 0
 section .text
@@ -105,8 +105,11 @@ award_xp:
  ret
 enemy_spawn:
  mov dword [enemy_hp],7
- mov dword [enemy_x],3
- mov dword [enemy_y],1
+ mov eax,[dungeon+World.spawn_x]
+ inc eax
+ mov [enemy_x],eax
+ mov eax,[dungeon+World.spawn_y]
+ mov [enemy_y],eax
  mov dword [ability_used],0
  mov dword [class_locked],1
  ret

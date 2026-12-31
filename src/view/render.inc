@@ -84,10 +84,10 @@ render_frame:
  mov ecx,132+15
  jmp .tile
 .gate:
- mov ecx,31
+ mov ecx,38
  jmp .tile
 .soil:
- mov ecx,132+51
+ mov ecx,132+0
  jmp .tile
 .crop:
  mov ecx,132+51
@@ -97,10 +97,10 @@ render_frame:
  mov ecx,132+42
  jmp .tile
 .dungeon:
- mov ecx,38
+ mov ecx,48
  cmp eax,WALL
  jne .floor
- mov ecx,13
+ mov ecx,14
  jmp .tile
 .floor:
  cmp eax,EXIT_TILE

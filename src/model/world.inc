@@ -66,50 +66,127 @@ farm_init:
  mov byte [r8+2*MAP_W+2],EXIT_TILE
  ret
 
-; Generate connected maze using a randomized binary-tree algorithm.
-; Odd coordinates are rooms; connect each to north or west.
+; Six randomized rectangular rooms, one per sector (3 columns x 2 rows).
+; Connect consecutive room centers with L-shaped corridors.
 dungeon_generate:
- sub rsp,40
- lea r8,[dungeon_tiles]
- xor ecx,ecx
-.fill:
- mov byte [r8+rcx],WALL
- inc ecx
- cmp ecx,CELLS
- jb .fill
- mov r10d,1
-.row:
- mov r11d,1
-.col:
- imul r9d,r10d,MAP_W
- add r9d,r11d
- mov byte [r8+r9],FLOOR
- cmp r10d,1
- jne .not_top
- cmp r11d,1
- je .next
- jmp .west
-.not_top:
- cmp r11d,1
- je .north
- ; random32 clobbers eax,edx only.
+ push rbx
+ push rsi
+ push rdi
+ push r12
+ push r13
+ push r14
+ push r15
+ sub rsp,64
+ lea rdi,[dungeon_tiles]
+ mov ecx,CELLS
+ mov al,WALL
+ rep stosb
+ xor ebx,ebx
+.room:
+ mov eax,ebx
+ xor edx,edx
+ mov ecx,3
+ div ecx
+ imul r12d,edx,9
+ add r12d,2
+ imul r13d,eax,7
+ add r13d,2
  call random32
- test eax,1
- jz .north
-.west:
- mov byte [r8+r9-1],FLOOR
- jmp .next
-.north:
- mov byte [r8+r9-MAP_W],FLOOR
-.next:
- add r11d,2
- cmp r11d,MAP_W-1
- jb .col
- add r10d,2
- cmp r10d,MAP_H-1
- jb .row
- mov byte [r8+MAP_W+1],EXIT_TILE
- add rsp,40
+ and eax,1
+ add r12d,eax
+ call random32
+ and eax,1
+ add r13d,eax
+ call random32
+ and eax,3
+ add eax,4
+ mov r14d,eax
+ call random32
+ and eax,1
+ add eax,4
+ mov r15d,eax
+ xor esi,esi
+.ry:
+ xor edi,edi
+.rx:
+ lea eax,[r13+rsi]
+ imul eax,MAP_W
+ add eax,r12d
+ add eax,edi
+ lea rdx,[dungeon_tiles]
+ mov byte [rdx+rax],FLOOR
+ inc edi
+ cmp edi,r14d
+ jb .rx
+ inc esi
+ cmp esi,r15d
+ jb .ry
+ mov eax,r14d
+ shr eax,1
+ add eax,r12d
+ mov [rsp+32],eax
+ mov eax,r15d
+ shr eax,1
+ add eax,r13d
+ mov [rsp+36],eax
+ test ebx,ebx
+ jnz .connect
+ mov eax,[rsp+32]
+ mov [dungeon+World.spawn_x],eax
+ mov eax,[rsp+36]
+ mov [dungeon+World.spawn_y],eax
+ jmp .remember
+.connect:
+ mov ecx,[rsp+40]
+ mov edx,[rsp+44]
+.h:
+ mov eax,edx
+ imul eax,MAP_W
+ add eax,ecx
+ lea r8,[dungeon_tiles]
+ mov byte [r8+rax],FLOOR
+ cmp ecx,[rsp+32]
+ je .v
+ jl .hr
+ dec ecx
+ jmp .h
+.hr:
+ inc ecx
+ jmp .h
+.v:
+ mov eax,edx
+ imul eax,MAP_W
+ add eax,ecx
+ mov byte [r8+rax],FLOOR
+ cmp edx,[rsp+36]
+ je .remember
+ jl .vd
+ dec edx
+ jmp .v
+.vd:
+ inc edx
+ jmp .v
+.remember:
+ mov eax,[rsp+32]
+ mov [rsp+40],eax
+ mov eax,[rsp+36]
+ mov [rsp+44],eax
+ inc ebx
+ cmp ebx,6
+ jb .room
+ mov eax,[dungeon+World.spawn_y]
+ imul eax,MAP_W
+ add eax,[dungeon+World.spawn_x]
+ lea rdx,[dungeon_tiles]
+ mov byte [rdx+rax],EXIT_TILE
+ add rsp,64
+ pop r15
+ pop r14
+ pop r13
+ pop r12
+ pop rdi
+ pop rsi
+ pop rbx
  ret
 
 farm_enter:
@@ -124,8 +201,10 @@ dungeon_enter:
  call enemy_spawn
  lea rax,[dungeon]
  mov [active_world],rax
- mov dword [player_x],1
- mov dword [player_y],1
+ mov eax,[dungeon+World.spawn_x]
+ mov [player_x],eax
+ mov eax,[dungeon+World.spawn_y]
+ mov [player_y],eax
  add rsp,40
  ret
 

@@ -1,0 +1,2 @@
+# Verified sprite mapping
+Kenney Tiny Dungeon individual PNGs inspected: 13 side edge, 14 brick wall, 38 stairs, 48 ground, 84 wizard, 96 armored knight, 108 slime. Tiny Farm 0 soil patch, 15 tree, 42 crop. Source: https://github.com/shorepine/kenney/tree/main/2d . Official packs: https://kenney.nl/assets/tiny-dungeon and https://kenney.nl/assets/tiny-farm . Further terrain variants and class art require review.
