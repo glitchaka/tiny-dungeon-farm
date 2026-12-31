@@ -24,5 +24,11 @@ try {
             try { Write-Tile $bmp 0 0 } finally { $bmp.Dispose() }
         } else { $writer.Write([byte[]]::new(1024)) }
     }
+    # Full ground tile from the original farm terrain palette (tile 24, centre pixel).
+    $source = New-Object Drawing.Bitmap((Join-Path $root 'assets\original\tiny-farm\tile_0024.png'))
+    try {
+        $ground = $source.GetPixel(8,8).ToArgb()
+        for ($i=0;$i -lt 256;$i++) { $writer.Write([int]$ground) }
+    } finally { $source.Dispose() }
 } finally { $writer.Dispose() }
-if ((Get-Item $out).Length -ne 270336) { throw 'Invalid tile pack size' }
+if ((Get-Item $out).Length -ne 271360) { throw 'Invalid tile pack size' }

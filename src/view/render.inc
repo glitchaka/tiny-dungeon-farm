@@ -52,7 +52,8 @@ render_frame:
  lea rax,[farm]
  cmp rbx,rax
  jne .dark
- mov eax,0
+ mov eax,0084C669h
+ ; DIB is 00RRGGBB, palette grass is RGB 84 C6 69.
  jmp .clear
 .dark:
  mov eax,0
@@ -71,11 +72,7 @@ render_frame:
  lea rdx,[farm]
  cmp rbx,rdx
  jne .dungeon
- mov ecx,132+105
- mov edx,r12d
- mov r8d,r13d
- call blit_tile
- mov eax,r13d
+  mov eax,r13d
  imul eax,MAP_W
  add eax,r12d
  movzx eax,byte [rsi+rax]
@@ -86,7 +83,13 @@ render_frame:
  movzx ecx,byte [rdx+rax]
  cmp ecx,255
  je .farm_type
+ cmp ecx,254
+ jne .farm_sprite
+ mov ecx,264
+ jmp .farm_blit
+.farm_sprite:
  add ecx,132
+.farm_blit:
  mov edx,r12d
  mov r8d,r13d
  call blit_tile
