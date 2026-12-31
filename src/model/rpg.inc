@@ -49,12 +49,20 @@ enemy_bonus dd 4
 enemy_die dd 6
 enemy_mod dd 2
 enemy_xp dd 50
-; sprite, HP, AC, attack bonus, damage die, damage modifier, XP
+; sprite, HP, AC, attack bonus, die, modifier, XP, number of dice, ability scores STR DEX CON INT WIS CHA, CR*8
 monster_table:
- dd 108,22,8,3,6,1,100
- dd 121,13,13,4,6,2,50
- dd 122,11,12,4,6,2,50
- dd 123,19,13,5,8,3,200
+ dd 108,22,8,3,6,1,100,2,12,6,16,1,6,2,4
+ dd 109,22,8,3,6,1,50,1,13,6,16,3,6,5,2
+ dd 110,10,13,4,4,2,50,1,6,17,10,11,12,14,2
+ dd 111,11,12,3,6,1,25,1,11,12,12,10,10,10,1
+ dd 112,7,15,4,6,2,50,1,8,14,10,10,8,8,2
+ dd 120,1,12,0,1,0,10,1,2,14,8,2,12,4,0
+ dd 121,22,11,4,6,2,100,3,7,13,10,10,12,17,4
+ dd 122,13,13,4,6,2,50,1,10,14,15,6,8,5,2
+ dd 123,19,13,5,8,3,200,1,16,12,14,7,11,10,8
+ dd 124,11,14,5,8,3,50,1,2,16,11,1,10,3,2
+enemy_dice dd 1
+enemy_kind dd 0
 section .text
 class_desc:
  mov eax,[class_id]
@@ -119,8 +127,12 @@ award_xp:
 enemy_spawn:
  sub rsp,40
  call random32
- and eax,3
- imul eax,28
+ xor edx,edx
+ mov ecx,10
+ div ecx
+ mov eax,edx
+ mov [enemy_kind],eax
+ imul eax,60
  lea rdx,[monster_table]
  add rdx,rax
  mov eax,[rdx]
@@ -137,6 +149,8 @@ enemy_spawn:
  mov [enemy_mod],eax
  mov eax,[rdx+24]
  mov [enemy_xp],eax
+ mov eax,[rdx+28]
+ mov [enemy_dice],eax
  mov eax,[dungeon+World.spawn_x]
  inc eax
  mov [enemy_x],eax
@@ -169,7 +183,7 @@ enemy_near:
  ret
 ; Player attacks, then surviving enemy retaliates. Simplified turn-based encounter.
 player_attack:
- sub rsp,56
+ sub rsp,72
  lea rax,[dungeon]
  cmp [active_world],rax
  jne .done
@@ -229,14 +243,16 @@ player_attack:
 .enemycrit:
  mov dword [rsp+44],2
 .enemyhit:
- mov ecx,[enemy_die]
- call roll_die
- mov [rsp+40],eax
- cmp dword [rsp+44],2
- jne .hurt
+ mov eax,[enemy_dice]
+ imul eax,[rsp+44]
+ mov [rsp+52],eax
+ mov dword [rsp+40],0
+.enemy_roll:
  mov ecx,[enemy_die]
  call roll_die
  add [rsp+40],eax
+ dec dword [rsp+52]
+ jnz .enemy_roll
 .hurt:
  mov eax,[rsp+40]
  add eax,[enemy_mod]
@@ -246,5 +262,5 @@ player_attack:
  mov eax,[player_max_hp]
  mov [player_hp],eax
 .done:
- add rsp,56
+ add rsp,72
  ret
