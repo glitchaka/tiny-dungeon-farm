@@ -12,6 +12,7 @@ player_x: dd 2
 player_y: dd 2
 section .bss
 farm_tiles: resb CELLS
+crop_age: resb CELLS
 dungeon_tiles: resb CELLS
 section .text
 ; leaf functions, Windows x64 volatile registers only
@@ -54,6 +55,8 @@ farm_init:
  jb .store
  cmp edx,13
  ja .store
+ test eax,1
+ jz .store
  mov r10b,SOIL
  jmp .store
 .wall:
@@ -64,6 +67,13 @@ farm_init:
  cmp ecx,CELLS
  jb .loop
  mov byte [r8+2*MAP_W+2],EXIT_TILE
+ mov byte [r8+5*MAP_W+20],WALL
+ mov byte [r8+6*MAP_W+20],WALL
+ mov byte [r8+7*MAP_W+20],WALL
+ mov byte [r8+8*MAP_W+20],WALL
+ mov byte [r8+5*MAP_W+21],WALL
+ mov byte [r8+5*MAP_W+22],WALL
+ mov byte [r8+5*MAP_W+23],WALL
  ret
 
 ; Six randomized rectangular rooms, one per sector (3 columns x 2 rows).
@@ -228,6 +238,14 @@ farm_interact:
  je .plant
  cmp eax,CROP
  jne .done
+ lea r8,[farm_tiles]
+ mov r9,rdx
+ sub r9,r8
+ lea r8,[crop_age]
+ cmp byte [r8+r9],12
+ jb .done
+ mov byte [r8+r9],0
+ inc dword [harvest_count]
  mov byte [rdx],SOIL
  jmp .done
 .plant:
@@ -275,5 +293,18 @@ player_move:
 .move_ok:
  mov [player_x],ecx
  mov [player_y],edx
+ lea r8,[crop_age]
+ lea r9,[farm_tiles]
+ xor eax,eax
+.grow:
+ cmp byte [r9+rax],CROP
+ jne .next_age
+ cmp byte [r8+rax],12
+ jae .next_age
+ inc byte [r8+rax]
+.next_age:
+ inc eax
+ cmp eax,CELLS
+ jb .grow
 .done:
  ret

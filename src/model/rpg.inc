@@ -42,6 +42,19 @@ enemy_y dd 1
 enemy_sprite dd 108
 class_locked dd 0
 ability_used dd 0
+harvest_count dd 0
+creation_active dd 1
+enemy_ac dd 15
+enemy_bonus dd 4
+enemy_die dd 6
+enemy_mod dd 2
+enemy_xp dd 50
+; sprite, HP, AC, attack bonus, damage die, damage modifier, XP
+monster_table:
+ dd 108,22,8,3,6,1,100
+ dd 121,13,13,4,6,2,50
+ dd 122,11,12,4,6,2,50
+ dd 123,19,13,5,8,3,200
 section .text
 class_desc:
  mov eax,[class_id]
@@ -104,7 +117,26 @@ award_xp:
  add rsp,40
  ret
 enemy_spawn:
- mov dword [enemy_hp],7
+ sub rsp,40
+ call random32
+ and eax,3
+ imul eax,28
+ lea rdx,[monster_table]
+ add rdx,rax
+ mov eax,[rdx]
+ mov [enemy_sprite],eax
+ mov eax,[rdx+4]
+ mov [enemy_hp],eax
+ mov eax,[rdx+8]
+ mov [enemy_ac],eax
+ mov eax,[rdx+12]
+ mov [enemy_bonus],eax
+ mov eax,[rdx+16]
+ mov [enemy_die],eax
+ mov eax,[rdx+20]
+ mov [enemy_mod],eax
+ mov eax,[rdx+24]
+ mov [enemy_xp],eax
  mov eax,[dungeon+World.spawn_x]
  inc eax
  mov [enemy_x],eax
@@ -112,6 +144,7 @@ enemy_spawn:
  mov [enemy_y],eax
  mov dword [ability_used],0
  mov dword [class_locked],1
+ add rsp,40
  ret
 ; enemy adjacency, eax=1 if attack possible
 enemy_near:
@@ -153,7 +186,7 @@ player_attack:
  cmp eax,20
  je .crit
  add eax,[rsp+40]
- cmp eax,15
+ cmp eax,[enemy_ac]
  jb .retaliate
  mov dword [rsp+44],1
  jmp .damage
@@ -175,7 +208,7 @@ player_attack:
  add eax,3
  sub [enemy_hp],eax
  jg .retaliate
- mov ecx,50
+ mov ecx,[enemy_xp]
  call award_xp
  jmp .done
 .retaliate:
@@ -185,7 +218,7 @@ player_attack:
  je .done
  cmp eax,20
  je .enemycrit
- add eax,4
+ add eax,[enemy_bonus]
  mov [rsp+40],eax
  call class_desc
  mov eax,[rsp+40]
@@ -196,17 +229,17 @@ player_attack:
 .enemycrit:
  mov dword [rsp+44],2
 .enemyhit:
- mov ecx,6
+ mov ecx,[enemy_die]
  call roll_die
  mov [rsp+40],eax
  cmp dword [rsp+44],2
  jne .hurt
- mov ecx,6
+ mov ecx,[enemy_die]
  call roll_die
  add [rsp+40],eax
 .hurt:
  mov eax,[rsp+40]
- add eax,2
+ add eax,[enemy_mod]
  sub [player_hp],eax
  jg .done
  call farm_enter

@@ -2,11 +2,30 @@ section .text
 ; ecx = virtual key
 controller_key:
  sub rsp,40
- cmp ecx,70h
- jb .normal
- cmp ecx,7Bh
- ja .normal
- sub ecx,70h
+ cmp dword [creation_active],0
+ je .normal
+ cmp ecx,25h
+ je .prev_class
+ cmp ecx,27h
+ je .next_class
+ cmp ecx,13
+ jne .done
+ mov dword [creation_active],0
+ mov dword [class_locked],1
+ jmp .done
+.prev_class:
+ mov ecx,[class_id]
+ dec ecx
+ jns .select
+ mov ecx,11
+ jmp .select
+.next_class:
+ mov ecx,[class_id]
+ inc ecx
+ cmp ecx,12
+ jb .select
+ xor ecx,ecx
+.select:
  call class_select
  jmp .done
 .normal:

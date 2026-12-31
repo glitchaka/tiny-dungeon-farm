@@ -6,8 +6,9 @@ extern LoadCursorA, StretchDIBits, SetStretchBltMode, SetWindowTextA, wsprintfA
 global start
 section .data
 class_name: db "TinyDungeonFarm",0
-window_title: db "Tiny Dungeon Farm",0
-hud_format: db "Tiny Dungeon Farm | %s | Lv %d | HP %d/%d | XP %d | F1-F12 class, Space attack, E interact",0
+window_title: db "Choose class: Fighter | Left / Right | Enter to begin",0
+hud_format: db "Tiny Dungeon Farm | %s | Lv %d | HP %d/%d | XP %d | Harvest %d",0
+creation_format: db "Choose class: %s | Left / Right | Enter to begin",0
 align 8
 wc:
  dd 80,3
@@ -102,6 +103,10 @@ wndproc:
  mov r8,[rdx]
  lea rcx,[hud_text]
  lea rdx,[hud_format]
+ cmp dword [creation_active],0
+ je .hud
+ lea rdx,[creation_format]
+.hud:
  mov r9d,[player_level]
  mov eax,[player_hp]
  mov [rsp+32],rax
@@ -109,6 +114,8 @@ wndproc:
  mov [rsp+40],rax
  mov eax,[player_xp]
  mov [rsp+48],rax
+ mov eax,[harvest_count]
+ mov [rsp+56],rax
  call wsprintfA
  mov rcx,[rsp+104]
  lea rdx,[hud_text]
