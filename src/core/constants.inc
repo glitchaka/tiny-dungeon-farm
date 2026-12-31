@@ -21,3 +21,10 @@ struc WorldMethods
  .enter: resq 1
  .interact: resq 1
 endstruc
+
+%define FARM_PATH 5
+%define FARM_STRUCTURE 6
+%define FARM_STORE 7
+%define FARM_EQUIPMENT 8
+%define FARM_BED 9
+%define GROW_DAYS 3

@@ -2,13 +2,14 @@ extern GetModuleHandleA, ExitProcess
 extern RegisterClassExA, CreateWindowExA, ShowWindow, UpdateWindow
 extern GetMessageA, TranslateMessage, DispatchMessageA, DefWindowProcA
 extern PostQuitMessage, BeginPaint, EndPaint, InvalidateRect, GetClientRect
-extern LoadCursorA, StretchDIBits, SetStretchBltMode, SetWindowTextA, wsprintfA
+extern LoadCursorA, StretchDIBits, SetStretchBltMode, SetWindowTextA, wsprintfA, TextOutA, SetTextColor, SetBkMode
 global start
 section .data
 class_name: db "TinyDungeonFarm",0
-window_title: db "Choose class: Fighter | Left / Right | Enter to begin",0
-hud_format: db "Tiny Dungeon Farm | %s | Lv %d | HP %d/%d | XP %d | Harvest %d",0
-creation_format: db "Choose class: %s | Left / Right | Enter to begin",0
+window_title: db "Tiny Dungeon Farm",0
+hud_format: db "%s | Lv %d | HP %d/%d | XP %d | Day %d | Seeds %d | Produce %d | Gold %d",0
+help_text: db "WASD / arrows: move   E: interact   Space: attack   Esc: exit",0
+help_len equ $-help_text-1
 align 8
 wc:
  dd 80,3
@@ -39,11 +40,11 @@ start:
  xor ecx,ecx
  lea rdx,[class_name]
  lea r8,[window_title]
- mov r9d,00CF0000h
+ mov r9d,80000000h
  mov qword [rsp+32],80000000h
  mov qword [rsp+40],80000000h
- mov qword [rsp+48],980
- mov qword [rsp+56],600
+ mov qword [rsp+48],960
+ mov qword [rsp+56],580
  mov qword [rsp+64],0
  mov qword [rsp+72],0
  mov rax,[wc+24]
@@ -97,29 +98,10 @@ wndproc:
  call PostQuitMessage
  jmp .zero
 .key:
+ cmp r8d,27
+ je .destroy
  mov ecx,r8d
  call controller_key
- call class_desc
- mov r8,[rdx]
- lea rcx,[hud_text]
- lea rdx,[hud_format]
- cmp dword [creation_active],0
- je .hud
- lea rdx,[creation_format]
-.hud:
- mov r9d,[player_level]
- mov eax,[player_hp]
- mov [rsp+32],rax
- mov eax,[player_max_hp]
- mov [rsp+40],rax
- mov eax,[player_xp]
- mov [rsp+48],rax
- mov eax,[harvest_count]
- mov [rsp+56],rax
- call wsprintfA
- mov rcx,[rsp+104]
- lea rdx,[hud_text]
- call SetWindowTextA
  mov rcx,[rsp+104]
  xor edx,edx
  xor r8d,r8d
@@ -145,6 +127,7 @@ wndproc:
  xor r8d,r8d
  mov r9d,[rect+8]
  mov eax,[rect+12]
+ sub eax,36
  mov [rsp+32],rax
  mov qword [rsp+40],0
  mov qword [rsp+48],0
@@ -157,6 +140,48 @@ wndproc:
  mov qword [rsp+88],0
  mov qword [rsp+96],00CC0020h
  call StretchDIBits
+ call class_desc
+ mov r8,[rdx]
+ lea rcx,[hud_text]
+ lea rdx,[hud_format]
+ mov r9d,[player_level]
+ mov eax,[player_hp]
+ mov [rsp+32],rax
+ mov eax,[player_max_hp]
+ mov [rsp+40],rax
+ mov eax,[player_xp]
+ mov [rsp+48],rax
+ mov eax,[farm_day]
+ mov [rsp+56],rax
+ mov eax,[seed_stock]
+ mov [rsp+64],rax
+ mov eax,[produce_stock]
+ mov [rsp+72],rax
+ mov eax,[gold]
+ mov [rsp+80],rax
+ call wsprintfA
+ mov [rsp+100],eax
+ mov rcx,[rsp+112]
+ mov edx,2
+ call SetBkMode
+ mov rcx,[rsp+112]
+ mov edx,00ffffffh
+ call SetTextColor
+ mov rcx,[rsp+112]
+ mov edx,4
+ mov r8d,[rect+12]
+ sub r8d,36
+ lea r9,[hud_text]
+ mov eax,[rsp+100]
+ mov [rsp+32],rax
+ call TextOutA
+ mov rcx,[rsp+112]
+ mov edx,4
+ mov r8d,[rect+12]
+ sub r8d,18
+ lea r9,[help_text]
+ mov qword [rsp+32],help_len
+ call TextOutA
  mov rcx,[rsp+104]
  lea rdx,[paint]
  call EndPaint

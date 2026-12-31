@@ -8,12 +8,12 @@ section .data
 class_table:
  CLASS n_barb,12,13,12,96
  CLASS n_bard,8,13,8,85
- CLASS n_cleric,8,16,6,89
+ CLASS n_cleric,8,16,6,97
  CLASS n_druid,8,13,8,88
  CLASS n_fighter,10,17,8,96
  CLASS n_monk,8,15,4,85
  CLASS n_paladin,10,18,8,98
- CLASS n_ranger,10,14,8,99
+ CLASS n_ranger,10,14,8,98
  CLASS n_rogue,8,14,6,98
  CLASS n_sorc,6,12,10,86
  CLASS n_warlock,8,13,10,87
@@ -43,7 +43,8 @@ enemy_sprite dd 108
 class_locked dd 0
 ability_used dd 0
 harvest_count dd 0
-creation_active dd 1
+creation_active dd 0
+equipped_item dd 4
 enemy_ac dd 15
 enemy_bonus dd 4
 enemy_die dd 6
@@ -70,21 +71,36 @@ class_desc:
  lea rdx,[class_table]
  add rdx,rax
  ret
-; ecx = 0..11. Selection locks on first expedition.
-class_select:
+; Equipment rack changes the equipped loadout. Preserve level/XP and missing HP.
+equip_next:
+ mov ecx,[equipped_item]
+ inc ecx
  cmp ecx,12
- jae .done
- cmp dword [class_locked],0
- jne .done
- mov [class_id],ecx
+ jb equip_loadout
+ xor ecx,ecx
+equip_loadout:
  sub rsp,40
+ mov [equipped_item],ecx
+ mov [class_id],ecx
  call class_desc
  mov eax,[rdx+8]
- add eax,2
- mov [player_hp],eax
+ mov ecx,eax
+ shr ecx,1
+ add ecx,3
+ mov r8d,[player_level]
+ dec r8d
+ imul ecx,r8d
+ lea eax,[rax+rcx+2]
+ mov ecx,[player_max_hp]
+ sub ecx,[player_hp]
  mov [player_max_hp],eax
+ sub eax,ecx
+ cmp eax,1
+ jge .hp
+ mov eax,1
+.hp:
+ mov [player_hp],eax
  add rsp,40
-.done:
  ret
 proficiency:
  mov eax,[player_level]
@@ -157,8 +173,7 @@ enemy_spawn:
  mov eax,[dungeon+World.spawn_y]
  mov [enemy_y],eax
  mov dword [ability_used],0
- mov dword [class_locked],1
- add rsp,40
+  add rsp,40
  ret
 ; enemy adjacency, eax=1 if attack possible
 enemy_near:
@@ -224,6 +239,8 @@ player_attack:
  jg .retaliate
  mov ecx,[enemy_xp]
  call award_xp
+ add dword [gold],5
+ add dword [seed_stock],2
  jmp .done
 .retaliate:
  mov ecx,20

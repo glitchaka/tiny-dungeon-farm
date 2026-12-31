@@ -8,11 +8,52 @@ dungeon: dq dungeon_methods, dungeon_tiles
  dd 2,2
 active_world: dq farm
 seed: dd 123456789
-player_x: dd 2
-player_y: dd 2
+player_x: dd 9
+player_y: dd 7
+farm_day: dd 1
+seed_stock: dd 12
+produce_stock: dd 0
+gold: dd 20
+farm_layout:
+ db 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+ db 1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1
+ db 1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,2,0,0,0,0,6,6,6,6,6,6,0,1,1,1
+ db 1,1,1,0,1,0,0,0,6,6,6,0,0,0,0,5,0,0,0,0,6,0,6,0,0,6,0,1,1,1
+ db 1,1,1,0,0,0,0,0,6,6,6,0,0,0,0,5,0,0,0,0,6,0,0,0,6,6,0,1,1,1
+ db 1,1,1,0,0,1,0,0,6,6,6,0,0,0,0,5,0,0,0,0,6,6,6,6,6,6,0,1,1,1
+ db 1,1,1,0,0,0,0,0,0,9,0,0,0,0,0,5,0,0,0,7,0,0,8,0,0,0,0,0,0,1
+ db 1,0,0,0,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,0,0,1
+ db 1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,1
+ db 1,0,0,0,0,3,3,3,3,3,3,3,0,0,0,5,0,0,0,0,0,0,0,0,0,0,1,0,0,1
+ db 1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,3,3,3,3,3,3,0,0,0,0,1
+ db 1,0,0,0,0,3,3,3,3,3,3,3,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,1
+ db 1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,3,3,3,3,3,3,0,0,0,0,1
+ db 1,1,1,1,0,3,3,3,3,3,3,3,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,1
+ db 1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,5,0,1,0,3,3,3,3,3,3,0,1,0,0,1
+ db 1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1
+ db 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+farm_art:
+ db 255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255
+ db 255,15,15,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,15,15,255
+ db 255,15,15,255,255,255,255,255,255,255,255,255,255,15,255,255,255,255,255,255,98,98,98,98,98,98,255,15,15,255
+ db 255,15,15,255,15,255,255,255,93,94,95,255,255,255,255,24,255,255,255,255,98,255,120,255,255,98,255,15,15,255
+ db 255,15,15,255,255,255,255,255,102,103,104,255,255,255,255,24,255,255,255,255,98,255,255,255,120,98,255,15,15,255
+ db 255,15,15,255,255,15,255,255,114,90,116,255,255,255,255,24,255,255,255,255,98,98,98,98,98,98,255,15,15,255
+ db 255,15,15,255,255,255,255,255,255,49,255,255,255,255,255,24,255,255,255,98,255,255,98,255,255,255,255,255,255,255
+ db 255,255,255,255,49,49,49,49,49,49,49,49,49,49,49,24,49,49,49,49,49,49,49,49,49,49,49,255,255,255
+ db 255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,24,255,255,255,255,255,255,255,255,255,255,255,255,255,255
+ db 255,255,255,255,255,48,49,49,49,49,49,50,255,255,255,24,255,255,255,255,255,255,255,255,255,255,15,255,255,255
+ db 255,255,255,15,255,255,255,255,255,255,255,255,255,255,255,24,255,255,255,48,49,49,49,49,50,255,255,255,255,255
+ db 255,255,255,255,255,48,49,49,49,49,49,50,255,255,255,24,255,255,255,255,255,255,255,255,255,255,255,255,255,255
+ db 255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,24,255,255,255,48,49,49,49,49,50,255,255,255,255,255
+ db 255,15,15,15,255,48,49,49,49,49,49,50,255,255,255,24,255,255,255,255,255,255,255,255,255,255,255,255,255,255
+ db 255,15,15,15,255,255,255,255,255,255,255,255,255,255,255,24,255,15,255,48,49,49,49,49,50,255,15,255,255,255
+ db 255,15,15,15,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255
+ db 255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255
 section .bss
 farm_tiles: resb CELLS
 crop_age: resb CELLS
+crop_water: resb CELLS
 dungeon_tiles: resb CELLS
 section .text
 ; leaf functions, Windows x64 volatile registers only
@@ -31,49 +72,38 @@ random32:
  ret
 
 farm_init:
- lea r8,[farm_tiles]
- xor ecx,ecx
+ push rsi
+ push rdi
+ lea rsi,[farm_layout]
+ lea rdi,[farm_tiles]
+ mov ecx,CELLS
+ rep movsb
+ pop rdi
+ pop rsi
+ ret
+
+; One day passes only by resting at the farmhouse doorstep.
+farm_next_day:
+ inc dword [farm_day]
+ lea r8,[crop_age]
+ lea r9,[crop_water]
+ lea r10,[farm_tiles]
+ xor eax,eax
 .loop:
- mov eax,ecx
- xor edx,edx
- mov r9d,MAP_W
- div r9d
- mov r10b,FLOOR
- test eax,eax
- jz .wall
- cmp eax,MAP_H-1
- je .wall
- test edx,edx
- jz .wall
- cmp edx,MAP_W-1
- je .wall
- cmp eax,5
- jb .store
- cmp eax,10
- ja .store
- cmp edx,5
- jb .store
- cmp edx,13
- ja .store
- test eax,1
- jz .store
- mov r10b,SOIL
- jmp .store
-.wall:
- mov r10b,WALL
-.store:
- mov [r8+rcx],r10b
- inc ecx
- cmp ecx,CELLS
+ cmp byte [r10+rax],CROP
+ jne .next
+ cmp byte [r9+rax],0
+ je .next
+ mov byte [r9+rax],0
+ cmp byte [r8+rax],GROW_DAYS
+ jae .next
+ inc byte [r8+rax]
+.next:
+ inc eax
+ cmp eax,CELLS
  jb .loop
- mov byte [r8+2*MAP_W+2],EXIT_TILE
- mov byte [r8+5*MAP_W+20],WALL
- mov byte [r8+6*MAP_W+20],WALL
- mov byte [r8+7*MAP_W+20],WALL
- mov byte [r8+8*MAP_W+20],WALL
- mov byte [r8+5*MAP_W+21],WALL
- mov byte [r8+5*MAP_W+22],WALL
- mov byte [r8+5*MAP_W+23],WALL
+ mov eax,[player_max_hp]
+ mov [player_hp],eax
  ret
 
 ; Six randomized rectangular rooms, one per sector (3 columns x 2 rows).
@@ -202,7 +232,7 @@ dungeon_generate:
 farm_enter:
  lea rax,[farm]
  mov [active_world],rax
- mov dword [player_x],2
+ mov dword [player_x],15
  mov dword [player_y],2
  ret
 dungeon_enter:
@@ -234,6 +264,12 @@ farm_interact:
  call player_tile
  cmp eax,EXIT_TILE
  je .enter
+ cmp eax,FARM_BED
+ je .rest
+ cmp eax,FARM_STORE
+ je .buy
+ cmp eax,FARM_EQUIPMENT
+ je .equip
  cmp eax,SOIL
  je .plant
  cmp eax,CROP
@@ -242,14 +278,42 @@ farm_interact:
  mov r9,rdx
  sub r9,r8
  lea r8,[crop_age]
- cmp byte [r8+r9],12
- jb .done
+ cmp byte [r8+r9],GROW_DAYS
+ jb .water
+ mov byte [r8+r9],0
+ lea r8,[crop_water]
  mov byte [r8+r9],0
  inc dword [harvest_count]
+ inc dword [produce_stock]
  mov byte [rdx],SOIL
  jmp .done
+.water:
+ lea r8,[crop_water]
+ mov byte [r8+r9],1
+ jmp .done
 .plant:
+ cmp dword [seed_stock],0
+ je .done
+ dec dword [seed_stock]
  mov byte [rdx],CROP
+ jmp .done
+.buy:
+ cmp dword [produce_stock],0
+ je .seed
+ dec dword [produce_stock]
+ add dword [gold],5
+ jmp .done
+.seed:
+ cmp dword [gold],2
+ jb .done
+ sub dword [gold],2
+ inc dword [seed_stock]
+ jmp .done
+.equip:
+ call equip_next
+ jmp .done
+.rest:
+ call farm_next_day
  jmp .done
 .enter:
  call dungeon_enter
@@ -281,6 +345,8 @@ player_move:
  mov r8,[r8+World.tiles]
  cmp byte [r8+rax],WALL
  je .done
+ cmp byte [r8+rax],FARM_STRUCTURE
+ je .done
  lea r9,[dungeon]
  cmp [active_world],r9
  jne .move_ok
@@ -293,18 +359,5 @@ player_move:
 .move_ok:
  mov [player_x],ecx
  mov [player_y],edx
- lea r8,[crop_age]
- lea r9,[farm_tiles]
- xor eax,eax
-.grow:
- cmp byte [r9+rax],CROP
- jne .next_age
- cmp byte [r8+rax],12
- jae .next_age
- inc byte [r8+rax]
-.next_age:
- inc eax
- cmp eax,CELLS
- jb .grow
 .done:
  ret

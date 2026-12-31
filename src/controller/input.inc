@@ -2,38 +2,19 @@ section .text
 ; ecx = virtual key
 controller_key:
  sub rsp,40
- cmp dword [creation_active],0
- je .normal
- cmp ecx,25h
- je .prev_class
- cmp ecx,27h
- je .next_class
- cmp ecx,13
- jne .done
- mov dword [creation_active],0
- mov dword [class_locked],1
- jmp .done
-.prev_class:
- mov ecx,[class_id]
- dec ecx
- jns .select
- mov ecx,11
- jmp .select
-.next_class:
- mov ecx,[class_id]
- inc ecx
- cmp ecx,12
- jb .select
- xor ecx,ecx
-.select:
- call class_select
- jmp .done
-.normal:
  cmp ecx,20h
  jne .movement
  call player_attack
  jmp .done
 .movement:
+ cmp ecx,41h
+ je .left
+ cmp ecx,57h
+ je .up
+ cmp ecx,44h
+ je .right
+ cmp ecx,53h
+ je .down
  cmp ecx,25h
  je .left
  cmp ecx,26h
