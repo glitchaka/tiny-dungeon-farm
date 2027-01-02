@@ -99,7 +99,19 @@ render_frame:
  add eax,r12d
  movzx eax,byte [rsi+rax]
  cmp eax,WALL
- je .tree
+ je .next
+ cmp eax,FARM_STRUCTURE
+ jne .not_structure
+ lea rdx,[farm_art]
+ mov eax,r13d
+ imul eax,MAP_W
+ add eax,r12d
+ cmp byte [rdx+rax],255
+ jne .next
+ ; Wooden rail from the original dungeon atlas, no tree walls.
+ mov ecx,64
+ jmp .tile
+.not_structure:
  cmp eax,EXIT_TILE
  je .gate
  cmp eax,SOIL
@@ -111,7 +123,7 @@ render_frame:
  mov ecx,132+15
  jmp .tile
 .gate:
- mov ecx,38
+ mov ecx,20
  jmp .tile
 .soil:
  mov ecx,132+0
@@ -155,7 +167,7 @@ render_frame:
 .floor:
  cmp eax,EXIT_TILE
  jne .tile
- mov ecx,38
+ mov ecx,20
 .tile:
  mov edx,r12d
  mov r8d,r13d
