@@ -7,6 +7,7 @@ extern LoadCursorA, StretchDIBits, SetStretchBltMode, SetWindowTextA, wsprintfA,
 global start
 section .data
 class_name: db "TinyDungeonFarm",0
+window_x: dd 0
 menu_active: dd 1
 menu_title: db "TINY DUNGEON FARM",0
 menu_start: db "ENTER - Start game",0
@@ -52,12 +53,14 @@ start:
  call GetSystemMetrics
  sub eax,960
  sar eax,1
- mov [rsp+32],rax
+ mov [window_x],eax
  mov ecx,1
  call GetSystemMetrics
  sub eax,616
  sar eax,1
  mov [rsp+40],rax
+ movsxd rax,dword [window_x]
+ mov [rsp+32],rax
  xor ecx,ecx
  lea rdx,[class_name]
  lea r8,[window_title]
@@ -243,7 +246,7 @@ wndproc:
  mov rcx,[rsp+112]
  mov edx,4
  mov r8d,[rect+12]
- sub r8d,18
+ sub r8d,54
  lea r9,[crop_text]
  call TextOutA
  mov rcx,[farm_feedback]

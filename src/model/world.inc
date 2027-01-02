@@ -26,7 +26,7 @@ crop_selected_msg: db "Seed selected. Q changes seed type.",0
 crop_shop_msg: db "Store: E buys selected seed; R sells selected produce.",0
 gold: dd 20
 farm_feedback: dq farm_msg_ready
-farm_msg_ready: db "E: interact with tile",0
+farm_msg_ready: db "House: rest | Shop: buy/sell | Dungeon: explore",0
 farm_msg_planted: db "Seed planted. E again to water.",0
 farm_msg_water: db "Watered. Rest to advance the day.",0
 farm_msg_harvest: db "Harvest collected in inventory.",0
