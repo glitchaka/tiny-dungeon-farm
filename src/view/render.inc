@@ -111,7 +111,7 @@ render_frame:
  mov ecx,132+15
  jmp .tile
 .gate:
- mov ecx,0
+ mov ecx,38
  jmp .tile
 .soil:
  mov ecx,132+0

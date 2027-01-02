@@ -1,4 +1,4 @@
-extern GetModuleHandleA, ExitProcess
+extern GetModuleHandleA, ExitProcess, GetTickCount
 extern RegisterClassExA, CreateWindowExA, ShowWindow, UpdateWindow
 extern GetMessageA, TranslateMessage, DispatchMessageA, DefWindowProcA
 extern PostQuitMessage, BeginPaint, EndPaint, InvalidateRect, GetClientRect
@@ -38,6 +38,9 @@ start:
  call RegisterClassExA
  test ax,ax
  jz .fail
+ call GetTickCount
+ or eax,1
+ mov [seed],eax
  call farm_init
  xor ecx,ecx
  lea rdx,[class_name]
@@ -155,12 +158,12 @@ wndproc:
  mov [rsp+48],rax
  mov eax,[farm_day]
  mov [rsp+56],rax
- mov ecx,[selected_crop]
+ mov r10d,[selected_crop]
  lea rax,[seed_stock]
- mov eax,[rax+rcx*4]
+ mov eax,[rax+r10*4]
  mov [rsp+64],rax
  lea rax,[produce_stock]
- mov eax,[rax+rcx*4]
+ mov eax,[rax+r10*4]
  mov [rsp+72],rax
  mov eax,[gold]
  mov [rsp+80],rax
