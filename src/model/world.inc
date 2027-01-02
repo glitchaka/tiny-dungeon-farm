@@ -11,8 +11,19 @@ seed: dd 123456789
 player_x: dd 9
 player_y: dd 7
 farm_day: dd 1
-seed_stock: dd 12
-produce_stock: dd 0
+seed_stock: dd 4,4,4
+produce_stock: dd 0,0,0
+selected_crop: dd 0
+crop_days: db 3,4,5
+crop_prices: dd 2,3,4
+crop_sales: dd 5,8,11
+crop_names: dq carrot_name,eggplant_name,corn_name
+carrot_name: db "Carrot",0
+eggplant_name: db "Eggplant",0
+corn_name: db "Corn",0
+crop_sprites: db 4,5,6,8,16,17,18,20,28,29,30,32
+crop_selected_msg: db "Seed selected. Q changes seed type.",0
+crop_shop_msg: db "Store: E buys selected seed; R sells selected produce.",0
 gold: dd 20
 farm_feedback: dq farm_msg_ready
 farm_msg_ready: db "E: interact with tile",0
@@ -60,6 +71,7 @@ farm_art:
 section .bss
 farm_tiles: resb CELLS
 crop_age: resb CELLS
+crop_kind: resb CELLS
 crop_water: resb CELLS
 dungeon_tiles: resb CELLS
 section .text
@@ -104,7 +116,11 @@ farm_next_day:
  cmp byte [r9+rax],0
  je .next
  mov byte [r9+rax],0
- cmp byte [r8+rax],GROW_DAYS
+ lea r11,[crop_kind]
+ movzx ecx,byte [r11+rax]
+ lea r11,[crop_days]
+ mov cl,[r11+rcx]
+ cmp byte [r8+rax],cl
  jae .next
  inc byte [r8+rax]
 .next:
@@ -311,7 +327,11 @@ farm_interact:
  mov r9,rdx
  sub r9,r8
  lea r8,[crop_age]
- cmp byte [r8+r9],GROW_DAYS
+ lea r10,[crop_kind]
+ movzx ecx,byte [r10+r9]
+ lea r10,[crop_days]
+ mov al,[r10+rcx]
+ cmp byte [r8+r9],al
  jb .water
  mov byte [r8+r9],0
  lea r8,[crop_water]
@@ -319,7 +339,8 @@ farm_interact:
  lea rax,[farm_msg_harvest]
  mov [farm_feedback],rax
  inc dword [harvest_count]
- inc dword [produce_stock]
+ lea r10,[produce_stock]
+ inc dword [r10+rcx*4]
  mov byte [rdx],SOIL
  jmp .done
 .water:
@@ -329,28 +350,39 @@ farm_interact:
  mov [farm_feedback],rax
  jmp .done
 .plant:
- cmp dword [seed_stock],0
+ mov ecx,[selected_crop]
+ lea r8,[seed_stock]
+ cmp dword [r8+rcx*4],0
  jne .has_seed
  lea rax,[farm_msg_empty]
  mov [farm_feedback],rax
  jmp .done
 .has_seed:
- dec dword [seed_stock]
+ dec dword [r8+rcx*4]
+ lea r8,[farm_tiles]
+ mov r9,rdx
+ sub r9,r8
+ lea r8,[crop_kind]
+ mov [r8+r9],cl
+ lea r8,[crop_age]
+ mov byte [r8+r9],0
+ lea r8,[crop_water]
+ mov byte [r8+r9],0
  lea rax,[farm_msg_planted]
  mov [farm_feedback],rax
  mov byte [rdx],CROP
  jmp .done
 .buy:
- cmp dword [produce_stock],0
- je .seed
- dec dword [produce_stock]
- add dword [gold],5
- jmp .done
-.seed:
- cmp dword [gold],2
+ mov ecx,[selected_crop]
+ lea r8,[crop_prices]
+ mov eax,[r8+rcx*4]
+ cmp [gold],eax
  jb .done
- sub dword [gold],2
- inc dword [seed_stock]
+ sub [gold],eax
+ lea r8,[seed_stock]
+ inc dword [r8+rcx*4]
+ lea rax,[crop_shop_msg]
+ mov [farm_feedback],rax
  jmp .done
 .equip:
  call equip_next
@@ -362,6 +394,66 @@ farm_interact:
  call dungeon_enter
 .done:
  add rsp,40
+ ret
+
+farm_sell:
+ sub rsp,40
+ lea rax,[farm]
+ cmp [active_world],rax
+ jne .done
+ call player_tile
+ cmp eax,FARM_STORE
+ jne .done
+ mov ecx,[selected_crop]
+ lea r8,[produce_stock]
+ cmp dword [r8+rcx*4],0
+ je .done
+ dec dword [r8+rcx*4]
+ lea r8,[crop_sales]
+ mov eax,[r8+rcx*4]
+ add [gold],eax
+ lea rax,[crop_shop_msg]
+ mov [farm_feedback],rax
+.done:
+ add rsp,40
+ ret
+
+crop_cycle:
+ mov eax,[selected_crop]
+ inc eax
+ cmp eax,3
+ jb .set
+ xor eax,eax
+.set:
+ mov [selected_crop],eax
+ lea rax,[crop_selected_msg]
+ mov [farm_feedback],rax
+ ret
+
+; returns ecx=species for crop underfoot, otherwise selected species;
+; edx=age, r8d=days to maturity, r9d=water status.
+crop_inspect:
+ mov ecx,[selected_crop]
+ xor edx,edx
+ xor r9d,r9d
+ lea rax,[farm]
+ cmp [active_world],rax
+ jne .duration
+ mov eax,[player_y]
+ imul eax,MAP_W
+ add eax,[player_x]
+ lea r10,[farm_tiles]
+ cmp byte [r10+rax],CROP
+ jne .duration
+ lea r10,[crop_kind]
+ movzx ecx,byte [r10+rax]
+ lea r10,[crop_age]
+ movzx edx,byte [r10+rax]
+ lea r10,[crop_water]
+ movzx r9d,byte [r10+rax]
+.duration:
+ lea r10,[crop_days]
+ movzx r8d,byte [r10+rcx]
  ret
 
 dungeon_interact:

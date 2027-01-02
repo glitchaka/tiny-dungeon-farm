@@ -8,6 +8,7 @@ section .data
 class_name: db "TinyDungeonFarm",0
 window_title: db "Tiny Dungeon Farm",0
 hud_format: db "%s | Lv %d | HP %d/%d | XP %d | Day %d | Seeds %d | Produce %d | Gold %d",0
+crop_format: db "%s: %d/%d days | Watered: %d | Q seed / E interact / R sell",0
 help_text: db "WASD / arrows: move   E: interact   Space: attack   Esc: exit",0
 help_len equ $-help_text-1
 align 8
@@ -22,6 +23,7 @@ msg: resb 48
 paint: resb 72
 rect: resd 4
 hud_text: resb 256
+crop_text: resb 256
 section .text
 start:
  sub rsp,104
@@ -153,9 +155,12 @@ wndproc:
  mov [rsp+48],rax
  mov eax,[farm_day]
  mov [rsp+56],rax
- mov eax,[seed_stock]
+ mov ecx,[selected_crop]
+ lea rax,[seed_stock]
+ mov eax,[rax+rcx*4]
  mov [rsp+64],rax
- mov eax,[produce_stock]
+ lea rax,[produce_stock]
+ mov eax,[rax+rcx*4]
  mov [rsp+72],rax
  mov eax,[gold]
  mov [rsp+80],rax
@@ -182,14 +187,21 @@ wndproc:
  mov edx,4
  mov r8d,[rect+12]
  sub r8d,18
- mov rcx,[farm_feedback]
- call lstrlenA
+ call crop_inspect
+ mov [rsp+40],r9
+ mov [rsp+32],r8
+ mov r9d,edx
+ lea rax,[crop_names]
+ mov r8,[rax+rcx*8]
+ lea rcx,[crop_text]
+ lea rdx,[crop_format]
+ call wsprintfA
  mov [rsp+32],rax
  mov rcx,[rsp+112]
  mov edx,4
  mov r8d,[rect+12]
  sub r8d,18
- mov r9,[farm_feedback]
+ lea r9,[crop_text]
  call TextOutA
  mov rcx,[rsp+104]
  lea rdx,[paint]

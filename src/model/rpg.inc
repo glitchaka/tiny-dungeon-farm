@@ -240,7 +240,9 @@ player_attack:
  mov ecx,[enemy_xp]
  call award_xp
  add dword [gold],5
- add dword [seed_stock],2
+ mov eax,[selected_crop]
+ lea rdx,[seed_stock]
+ add dword [rdx+rax*4],2
  jmp .done
 .retaliate:
  mov ecx,20

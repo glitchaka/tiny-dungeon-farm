@@ -111,7 +111,7 @@ render_frame:
  mov ecx,132+15
  jmp .tile
 .gate:
- mov ecx,38
+ mov ecx,0
  jmp .tile
 .soil:
  mov ecx,132+0
@@ -120,14 +120,22 @@ render_frame:
  mov eax,r13d
  imul eax,MAP_W
  add eax,r12d
+ lea rdx,[crop_kind]
+ movzx ecx,byte [rdx+rax]
  lea rdx,[crop_age]
- mov ecx,132+16
- cmp byte [rdx+rax],0
- je .tile
- mov ecx,132+29
- cmp byte [rdx+rax],GROW_DAYS
- jb .tile
- mov ecx,132+42
+ movzx r8d,byte [rdx+rax]
+ lea rdx,[crop_days]
+ movzx edx,byte [rdx+rcx]
+ imul r8d,3
+ mov eax,r8d
+ mov r8d,edx
+ xor edx,edx
+ div r8d
+ shl ecx,2
+ add ecx,eax
+ lea rdx,[crop_sprites]
+ movzx ecx,byte [rdx+rcx]
+ add ecx,132
  jmp .tile
 .dungeon:
  mov ecx,48

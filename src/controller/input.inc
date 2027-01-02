@@ -2,6 +2,16 @@ section .text
 ; ecx = virtual key
 controller_key:
  sub rsp,40
+ cmp ecx,51h
+ jne .not_q
+ call crop_cycle
+ jmp .done
+.not_q:
+ cmp ecx,52h
+ jne .not_r
+ call farm_sell
+ jmp .done
+.not_r:
  cmp ecx,20h
  jne .movement
  call player_attack
